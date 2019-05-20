@@ -17,6 +17,7 @@ Arduino project for Lebanese University. This project is built to measure the po
 * DHT-sensor-library [[link](https://github.com/adafruit/DHT-sensor-library)]
 * esp-lwip [[link](https://github.com/jonask1337/esp-lwip)]
 * ESP8266 core [[link](https://github.com/esp8266/Arduino)]
+* ESP-Now-Gateway [link](https://github.com/PuceBaboon/ESP-Now-Gateway)
 * esp_wifi_repeater [[link](https://github.com/martin-ge/esp_wifi_repeater)]
 * ESPTool [[link](https://github.com/espressif/esptool)]
 * Software Serial [[link](https://github.com/PaulStoffregen/SoftwareSerial)]
@@ -50,11 +51,25 @@ Since Ethernet was chosen to be the source of internet for connected devices, th
 
 ## Issues
 ### Reading data from ACS712 on NodeMCU
-One of the reasons why Arduino was used in parallel with NodeMCU was ESP8266's ACD limitation to read data from ACS712 sensor. While ACS712 needs 5V to operate correctly NodeMCU has only 3.3v output pins. In additions, Arduino ADC can accept 1024 values between 0v and 5v whereas, according to the ESP8266 datasheet [link(https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf), the ADC pin has 10 bit resolution. This means that analog reading can only converts voltage between 0 and 3.3V. So 1024 steps between 0v and 3.3v. However, there is a way to convert 5.5V ADC inputs to 3.3V using transistors. [link](https://www.quora.com/ACS712-is-working-with-Arduino-but-not-with-NodeMCU-Why)
+One of the reasons why Arduino was used in parallel with NodeMCU was ESP8266's ACD limitation to read data from ACS712 sensor. While ACS712 needs 5V to operate correctly NodeMCU has only 3.3v output pins. In additions, Arduino ADC can accept 1024 values between 0v and 5v whereas, according to the ESP8266 datasheet [link](https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf), the ADC pin has 10 bit resolution. This means that analog reading can only converts voltage between 0 and 3.3V. So 1024 steps between 0v and 3.3v. However, there is a way to convert 5.5V ADC inputs to 3.3V using transistors. [link](https://www.quora.com/ACS712-is-working-with-Arduino-but-not-with-NodeMCU-Why)
 
 ### NodeMCU not booting with ENC28J60
-This is actually an ESP problem, not a ENC28J60. The issue is that the chip-select for the external SPI is actually routed via GPIO15 which is one of the “magic” pins at boot-up/reset which changes the way that the ESP8266 behaves. Connecting CS line simply directly to GPIO15 caused the ESP to drop into programming mode. To resolve this issue a transistor was used to decouple GPIO15 pin. [link](https://esp8266hints.wordpress.com/category/ethernet/)
+This is actually an ESP problem, not a ENC28J60. The issue is that the chip-select for the external SPI is actually routed via GPIO15 which is one of the “magic” pins at boot-up/reset which changes the way that the ESP8266 behaves. Connecting CS line simply directly to GPIO15 caused the ESP to drop into programming mode. To resolve this issue a 2N3905 transistor was used to decouple GPIO15 pin. [link](https://esp8266hints.wordpress.com/category/ethernet/)
 
+### Nano V3 Ethernet Shield ENC28J60 issue
+Trying to make ENC28J60 work with NodeMCU connection instructions were followed and 2N3905 transistor used for decoupling GPIO15 along with 3.3k resistor. NodeMCU was booting fine but from Serial output it seems to fail starting ENC28J60. It looks like ESP-Now-Gateway that was used to connect ESP to ENC28J60 is not compatible with Nano V3 Ethernet Shield ENC28J60. Issue was posted on their Github.
 
+### NodeMCU users limitation
+NodeMCU router failed to collect data from large number of users due to hardware/software limitations in ESP library. According to [this](https://github.com/esp8266/Arduino/issues/4460) Github issue, ESP8266 can handle maximum of 4 simultaneous connections. However, this number was increased to 7 in our implementation. That's why number of subjects for data gathering was decreased. 
 
+### NodeMCU collecting data
+It was first intended to use second NodeMCU to store data on remote server. This NodeMCU was connected to the first NodeMCU that was serving as router through WiFi and acting as one of its clients. Data collection was handled using serial communication with Arduino and telnet connection with router. However, this approach was changed because of low ESP8266 user limitation, which resulted in decrease in number of actual router users. Moreover, not only telnet connection was slowing the router, but also it was unreliable since router needs casual restarts due to power failures or it was too busy to respond.
 
+### NodeMCU code limitations
+Due to large number of libraries used and enormous number of code lines, `.text` section of NodeMCU run out of space to flash additional functions. Some code refactoring was made and some functions were moved to FLASH storage.
+
+### Arduino memory limitations
+Due to large number of variables used in Arduino sketch, usage of SD card library, and since Arduino Uno only has 2K bytes of SRAM [link](https://cdn-learn.adafruit.com/downloads/pdf/memories-of-an-arduino.pdf), SRAM limit was reached what caused Arduino code crashes. Some refactoring was made to use minimum number of variables possible and removing some libraries (like JSON parsing.) Mostly all dynamically allocated variables (local) were eliminated in favor of global variables. 
+
+### Power failuresJ
+Due to large power consumption of NodeMCU and ENC28J60 the whole setup experienced many power failures what caused the router to freeze. Anti-freeing software protection was implemented for router and many power sources were tested before we could find stable one.
