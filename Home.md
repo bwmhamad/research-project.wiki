@@ -18,7 +18,8 @@ Arduino project for Lebanese University. This project is built to measure the po
 * esp-lwip [[link](https://github.com/jonask1337/esp-lwip)]
 * ESP8266 core [[link](https://github.com/esp8266/Arduino)]
 * esp_wifi_repeater [[link](https://github.com/martin-ge/esp_wifi_repeater)]
-
+* ESPTool [[link](https://github.com/espressif/esptool)]
+* Software Serial [[link](https://github.com/PaulStoffregen/SoftwareSerial)]
 
 ## Architecture
 ESP8266 gets connected to internet through ENC28J60 Ethernet module. ESP8266 and Arduino are connected through serial communication using 52000 baud. NodeMCU send data to Arduino approximately every 1 seconds. This data includes:
@@ -29,6 +30,27 @@ ESP8266 gets connected to internet through ENC28J60 Ethernet module. ESP8266 and
 * packets out
 * number of clients
 * voltage on NodeMCU power input pin
+Arduino in its turn parses the data coming from ESP and also updates the information from both ACD712 and DHT22 then stores all acquired data on MicroSD card.
 
-Arduino in its turn parses the data coming from ESP and also updates the information from other connected sensors then stores acquired data on MicroSD card.
+## Building the source code
+### arduino
+Source code for Arduino can be built and flashed using official Arduino IDE [link](https://www.arduino.cc/en/Main/Software). Open sketch with the IDE and select your Arduino port. Next, download the DHTLib [[link](https://github.com/adafruit/DHT-sensor-library)] then on the Arduino IDE, Include the library, Sketch -> Include Library -> Add .zip library and select the DHT22.zip. Click upload button and the sketch should upload just fine.
+### router
+Compile code using esp-open-sdk library [[link](https://github.com/pfalcon/esp-open-sdk)]. Download esp-tool [link](https://github.com/espressif/esptool) and flush the obtained binaries to appropriate port.
+
+## Reading data from ACS712
+ACS712 is low current sensor which is primarily designed for use with micro-controllers. it outputs values between 0 and 1024 on Arduino board. It's important to note that in order for the sensor to work correctly its output shall be connected to 5V compatible ADC (see issues encountered.) When no load is available ASC712 outputs ACD value 512 since it can measure both negative and positive current so we'll have to subtract 2.5V from the result. To get the proportional value of voltage, we multiply by Vcc/1024. Dividing the obtained value by the sensitivity (mV/A) provides the Input current. Sensitivity for the 5AMP sensor is given to be 100mV in its data sheet. [link](https://www.sparkfun.com/datasheets/BreakoutBoards/0712.pdf) The value of sensor's data is then quantised to measure the average current during consecutive data writes. [link](http://henrysbench.capnfatz.com/henrys-bench/arduino-current-measurements/acs712-current-sensor-user-manual/)
+
+`
+<code to be inserted...>
+`
+
+## Contribution to third party libraries
+Since Ethernet was chosen to be the source of internet for connected devices, there esp-router-repeater library had no ability to set default route to be the ENC28J60 network. Additional commands were implemented that allows to add default route and save it in the default route to en0 interface.
+
+## Issues
+### Reading data from ACS712 on NodeMCU
+One of the reasons why Arduino was used in parallel with NodeMCU was ESP8266's ACD limitation to read data from ACS712 sensor. While ACS712 needs 5V to operate correctly NodeMCU has only 3.3v output pins. In additions, Arduino ADC can accept 1024 values between 0v and 5v whereas, according to the ESP8266 datasheet [link(https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf), the ADC pin has 10 bit resolution. This means that analog reading can only converts voltage between 0 and 3.3V. So 1024 steps between 0v and 3.3v. However, there is a way to convert 5.5V ADC inputs to 3.3V using transistors.
+
+### NodeMCU unable to boot
 
