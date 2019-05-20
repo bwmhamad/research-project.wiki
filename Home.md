@@ -50,7 +50,11 @@ Since Ethernet was chosen to be the source of internet for connected devices, th
 
 ## Issues
 ### Reading data from ACS712 on NodeMCU
-One of the reasons why Arduino was used in parallel with NodeMCU was ESP8266's ACD limitation to read data from ACS712 sensor. While ACS712 needs 5V to operate correctly NodeMCU has only 3.3v output pins. In additions, Arduino ADC can accept 1024 values between 0v and 5v whereas, according to the ESP8266 datasheet [link(https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf), the ADC pin has 10 bit resolution. This means that analog reading can only converts voltage between 0 and 3.3V. So 1024 steps between 0v and 3.3v. However, there is a way to convert 5.5V ADC inputs to 3.3V using transistors.
+One of the reasons why Arduino was used in parallel with NodeMCU was ESP8266's ACD limitation to read data from ACS712 sensor. While ACS712 needs 5V to operate correctly NodeMCU has only 3.3v output pins. In additions, Arduino ADC can accept 1024 values between 0v and 5v whereas, according to the ESP8266 datasheet [link(https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf), the ADC pin has 10 bit resolution. This means that analog reading can only converts voltage between 0 and 3.3V. So 1024 steps between 0v and 3.3v. However, there is a way to convert 5.5V ADC inputs to 3.3V using transistors. [link](https://www.quora.com/ACS712-is-working-with-Arduino-but-not-with-NodeMCU-Why)
 
-### NodeMCU unable to boot
+### NodeMCU not booting with ENC28J60
+This is actually an ESP problem, not a ENC28J60. The issue is that the chip-select for the external SPI is actually routed via GPIO15 which is one of the “magic” pins at boot-up/reset which changes the way that the ESP8266 behaves. Connecting CS line simply directly to GPIO15 caused the ESP to drop into programming mode. To resolve this issue a transistor was used to decouple GPIO15 pin. [link](https://esp8266hints.wordpress.com/category/ethernet/)
+
+
+
 
