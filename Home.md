@@ -71,5 +71,5 @@ Due to large number of libraries used and enormous number of code lines, `.text`
 ### Arduino memory limitations
 Due to large number of variables used in Arduino sketch, usage of SD card library, and since Arduino Uno only has 2K bytes of SRAM [[14](https://cdn-learn.adafruit.com/downloads/pdf/memories-of-an-arduino.pdf)], SRAM limit was reached what caused Arduino code crashes. Some refactoring was made to use minimum number of variables possible and removing some libraries (like JSON parsing.) Mostly all dynamically allocated variables (local) were eliminated in favor of global variables. 
 
-### Power failuresJ
+### Power failures
 Due to large power consumption of NodeMCU and ENC28J60 the whole setup experienced many power failures what caused the router to freeze. Anti-freeing software protection was implemented for router and many power sources were tested before we could find stable one.
