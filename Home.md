@@ -31,7 +31,8 @@ ESP8266 gets connected to internet through ENC28J60 Ethernet module. ESP8266 and
 * packets out
 * number of clients
 * voltage on NodeMCU power input pin
-Arduino in its turn parses the data coming from ESP and also updates the information from both ACD712 and DHT22 then stores all acquired data on MicroSD card.
+
+Arduino in its turn parses the data coming from ESP and updates the information from both ACD712 and DHT22 then stores all acquired data on MicroSD card.
 
 ## Building the source code
 ### arduino
