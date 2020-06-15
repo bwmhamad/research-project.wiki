@@ -45,9 +45,17 @@ Compile code using esp-open-sdk library [[1](https://github.com/pfalcon/esp-open
 ## Reading data from ACS712
 ACS712 is low current sensor which is primarily designed for use with micro-controllers. it outputs values between 0 and 1024 on Arduino board. It's important to note that in order for the sensor to work correctly its output shall be connected to 5V compatible ADC (see issues encountered.) When no load is available ASC712 outputs ACD value 512 since it can measure both negative and positive current so we'll have to subtract 2.5V from the result. To get the proportional value of voltage, we multiply by Vcc/1024. Dividing the obtained value by the sensitivity (mV/A) provides the Input current. Sensitivity for the 5AMP sensor is given to be 100mV in its data sheet. [[9](https://www.sparkfun.com/datasheets/BreakoutBoards/0712.pdf)] The value of sensor's data is then quantised to measure the average current during consecutive data writes. [[10](http://henrysbench.capnfatz.com/henrys-bench/arduino-current-measurements/acs712-current-sensor-user-manual/)]
 
-`
-<code to be inserted...>
-`
+```c++
+#define VPP 0.0048828125
+#define SENSITIVITY 0.066
+float update_sensor_value()
+{
+  if(sum_total == 0) return current;
+  float voltage = (sum*1.0/sum_total) * VPP;
+  voltage -= 2.25;
+  return voltage / SENSITIVITY;
+}
+```
 
 ## Contribution to third party libraries
 Since Ethernet was chosen to be the source of internet for connected devices, there esp-router-repeater library had no ability to set default route to be the ENC28J60 network. Additional commands were implemented that allows to add default route and save it in the default route to en0 interface.
